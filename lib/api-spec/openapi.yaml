@@ -17,6 +17,10 @@ tags:
     description: Project comments
   - name: files
     description: File uploads
+  - name: quotes
+    description: Project quotes / estimates
+  - name: invoices
+    description: Project invoices
 paths:
   /healthz:
     get:
@@ -394,6 +398,290 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
 
+  /projects/{id}/quotes:
+    get:
+      operationId: listProjectQuotes
+      tags: [quotes]
+      summary: List quotes for a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of quotes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Quote"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    post:
+      operationId: createProjectQuote
+      tags: [quotes]
+      summary: Admin — create a quote for a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateQuoteRequest"
+      responses:
+        "201":
+          description: Quote created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /quotes/{id}:
+    patch:
+      operationId: updateQuote
+      tags: [quotes]
+      summary: Admin — update a quote
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateQuoteRequest"
+      responses:
+        "200":
+          description: Updated quote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /quotes/{id}/accept:
+    post:
+      operationId: acceptQuote
+      tags: [quotes]
+      summary: Client — accept a quote
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Quote accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /quotes/{id}/reject:
+    post:
+      operationId: rejectQuote
+      tags: [quotes]
+      summary: Client — reject a quote
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Quote rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /projects/{id}/invoices:
+    get:
+      operationId: listProjectInvoices
+      tags: [invoices]
+      summary: List invoices for a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of invoices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Invoice"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    post:
+      operationId: createProjectInvoice
+      tags: [invoices]
+      summary: Admin — create an invoice for a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInvoiceRequest"
+      responses:
+        "201":
+          description: Invoice created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /invoices/{id}:
+    patch:
+      operationId: updateInvoice
+      tags: [invoices]
+      summary: Admin — update an invoice (e.g. mark as paid)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateInvoiceRequest"
+      responses:
+        "200":
+          description: Updated invoice
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
   /admin/projects:
     get:
       operationId: adminListAllProjects
@@ -699,3 +987,177 @@ components:
         createdAt:
           type: string
           format: date-time
+
+    LineItem:
+      type: object
+      required: [description, quantity, unitPrice]
+      properties:
+        description:
+          type: string
+          minLength: 1
+        quantity:
+          type: number
+        unitPrice:
+          type: number
+        total:
+          type: number
+
+    Quote:
+      type: object
+      required: [id, projectId, title, lineItems, subtotal, taxPercent, total, status, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        title:
+          type: string
+        lineItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/LineItem"
+        subtotal:
+          type: number
+        taxPercent:
+          type: number
+        total:
+          type: number
+        status:
+          type: string
+          enum: [draft, sent, accepted, rejected]
+        validUntil:
+          type: [string, 'null']
+        notes:
+          type: [string, 'null']
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CreateQuoteRequest:
+      type: object
+      required: [title, lineItems]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        lineItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/LineItem"
+          minItems: 1
+        taxPercent:
+          type: number
+        validUntil:
+          type: [string, 'null']
+        notes:
+          type: [string, 'null']
+        status:
+          type: string
+          enum: [draft, sent]
+
+    UpdateQuoteRequest:
+      type: object
+      properties:
+        title:
+          type: [string, 'null']
+        lineItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/LineItem"
+        taxPercent:
+          type: [number, 'null']
+        validUntil:
+          type: [string, 'null']
+        notes:
+          type: [string, 'null']
+        status:
+          type: string
+          enum: [draft, sent, accepted, rejected]
+
+    Invoice:
+      type: object
+      required: [id, projectId, title, lineItems, subtotal, taxPercent, total, status, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        quoteId:
+          type: [integer, 'null']
+        title:
+          type: string
+        lineItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/LineItem"
+        subtotal:
+          type: number
+        taxPercent:
+          type: number
+        total:
+          type: number
+        status:
+          type: string
+          enum: [draft, sent, paid, overdue]
+        dueDate:
+          type: [string, 'null']
+        paidAt:
+          type: [string, 'null']
+        notes:
+          type: [string, 'null']
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CreateInvoiceRequest:
+      type: object
+      required: [title, lineItems]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        lineItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/LineItem"
+          minItems: 1
+        taxPercent:
+          type: number
+        dueDate:
+          type: [string, 'null']
+        notes:
+          type: [string, 'null']
+        quoteId:
+          type: [integer, 'null']
+        status:
+          type: string
+          enum: [draft, sent]
+
+    UpdateInvoiceRequest:
+      type: object
+      properties:
+        title:
+          type: [string, 'null']
+        lineItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/LineItem"
+        taxPercent:
+          type: [number, 'null']
+        dueDate:
+          type: [string, 'null']
+        notes:
+          type: [string, 'null']
+        quoteId:
+          type: [integer, 'null']
+        status:
+          type: string
+          enum: [draft, sent, paid, overdue]
+        paidAt:
+          type: [string, 'null']

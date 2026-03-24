@@ -290,6 +290,279 @@ export const UploadProjectFileBody = zod.object({
 });
 
 /**
+ * @summary List quotes for a project
+ */
+export const ListProjectQuotesParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListProjectQuotesResponseItem = zod.object({
+  id: zod.number(),
+  projectId: zod.number(),
+  title: zod.string(),
+  lineItems: zod.array(
+    zod.object({
+      description: zod.string().min(1),
+      quantity: zod.number(),
+      unitPrice: zod.number(),
+      total: zod.number().optional(),
+    }),
+  ),
+  subtotal: zod.number(),
+  taxPercent: zod.number(),
+  total: zod.number(),
+  status: zod.enum(["draft", "sent", "accepted", "rejected"]),
+  validUntil: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.date(),
+  updatedAt: zod.date(),
+});
+export const ListProjectQuotesResponse = zod.array(
+  ListProjectQuotesResponseItem,
+);
+
+/**
+ * @summary Admin — create a quote for a project
+ */
+export const CreateProjectQuoteParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const CreateProjectQuoteBody = zod.object({
+  title: zod.string().min(1),
+  lineItems: zod
+    .array(
+      zod.object({
+        description: zod.string().min(1),
+        quantity: zod.number(),
+        unitPrice: zod.number(),
+        total: zod.number().optional(),
+      }),
+    )
+    .min(1),
+  taxPercent: zod.number().optional(),
+  validUntil: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  status: zod.enum(["draft", "sent"]).optional(),
+});
+
+/**
+ * @summary Admin — update a quote
+ */
+export const UpdateQuoteParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateQuoteBody = zod.object({
+  title: zod.string().nullish(),
+  lineItems: zod
+    .array(
+      zod.object({
+        description: zod.string().min(1),
+        quantity: zod.number(),
+        unitPrice: zod.number(),
+        total: zod.number().optional(),
+      }),
+    )
+    .optional(),
+  taxPercent: zod.number().nullish(),
+  validUntil: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  status: zod.enum(["draft", "sent", "accepted", "rejected"]).optional(),
+});
+
+export const UpdateQuoteResponse = zod.object({
+  id: zod.number(),
+  projectId: zod.number(),
+  title: zod.string(),
+  lineItems: zod.array(
+    zod.object({
+      description: zod.string().min(1),
+      quantity: zod.number(),
+      unitPrice: zod.number(),
+      total: zod.number().optional(),
+    }),
+  ),
+  subtotal: zod.number(),
+  taxPercent: zod.number(),
+  total: zod.number(),
+  status: zod.enum(["draft", "sent", "accepted", "rejected"]),
+  validUntil: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.date(),
+  updatedAt: zod.date(),
+});
+
+/**
+ * @summary Client — accept a quote
+ */
+export const AcceptQuoteParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AcceptQuoteResponse = zod.object({
+  id: zod.number(),
+  projectId: zod.number(),
+  title: zod.string(),
+  lineItems: zod.array(
+    zod.object({
+      description: zod.string().min(1),
+      quantity: zod.number(),
+      unitPrice: zod.number(),
+      total: zod.number().optional(),
+    }),
+  ),
+  subtotal: zod.number(),
+  taxPercent: zod.number(),
+  total: zod.number(),
+  status: zod.enum(["draft", "sent", "accepted", "rejected"]),
+  validUntil: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.date(),
+  updatedAt: zod.date(),
+});
+
+/**
+ * @summary Client — reject a quote
+ */
+export const RejectQuoteParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const RejectQuoteResponse = zod.object({
+  id: zod.number(),
+  projectId: zod.number(),
+  title: zod.string(),
+  lineItems: zod.array(
+    zod.object({
+      description: zod.string().min(1),
+      quantity: zod.number(),
+      unitPrice: zod.number(),
+      total: zod.number().optional(),
+    }),
+  ),
+  subtotal: zod.number(),
+  taxPercent: zod.number(),
+  total: zod.number(),
+  status: zod.enum(["draft", "sent", "accepted", "rejected"]),
+  validUntil: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.date(),
+  updatedAt: zod.date(),
+});
+
+/**
+ * @summary List invoices for a project
+ */
+export const ListProjectInvoicesParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListProjectInvoicesResponseItem = zod.object({
+  id: zod.number(),
+  projectId: zod.number(),
+  quoteId: zod.number().nullish(),
+  title: zod.string(),
+  lineItems: zod.array(
+    zod.object({
+      description: zod.string().min(1),
+      quantity: zod.number(),
+      unitPrice: zod.number(),
+      total: zod.number().optional(),
+    }),
+  ),
+  subtotal: zod.number(),
+  taxPercent: zod.number(),
+  total: zod.number(),
+  status: zod.enum(["draft", "sent", "paid", "overdue"]),
+  dueDate: zod.string().nullish(),
+  paidAt: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.date(),
+  updatedAt: zod.date(),
+});
+export const ListProjectInvoicesResponse = zod.array(
+  ListProjectInvoicesResponseItem,
+);
+
+/**
+ * @summary Admin — create an invoice for a project
+ */
+export const CreateProjectInvoiceParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const CreateProjectInvoiceBody = zod.object({
+  title: zod.string().min(1),
+  lineItems: zod
+    .array(
+      zod.object({
+        description: zod.string().min(1),
+        quantity: zod.number(),
+        unitPrice: zod.number(),
+        total: zod.number().optional(),
+      }),
+    )
+    .min(1),
+  taxPercent: zod.number().optional(),
+  dueDate: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  quoteId: zod.number().nullish(),
+  status: zod.enum(["draft", "sent"]).optional(),
+});
+
+/**
+ * @summary Admin — update an invoice (e.g. mark as paid)
+ */
+export const UpdateInvoiceParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateInvoiceBody = zod.object({
+  title: zod.string().nullish(),
+  lineItems: zod
+    .array(
+      zod.object({
+        description: zod.string().min(1),
+        quantity: zod.number(),
+        unitPrice: zod.number(),
+        total: zod.number().optional(),
+      }),
+    )
+    .optional(),
+  taxPercent: zod.number().nullish(),
+  dueDate: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  quoteId: zod.number().nullish(),
+  status: zod.enum(["draft", "sent", "paid", "overdue"]).optional(),
+  paidAt: zod.string().nullish(),
+});
+
+export const UpdateInvoiceResponse = zod.object({
+  id: zod.number(),
+  projectId: zod.number(),
+  quoteId: zod.number().nullish(),
+  title: zod.string(),
+  lineItems: zod.array(
+    zod.object({
+      description: zod.string().min(1),
+      quantity: zod.number(),
+      unitPrice: zod.number(),
+      total: zod.number().optional(),
+    }),
+  ),
+  subtotal: zod.number(),
+  taxPercent: zod.number(),
+  total: zod.number(),
+  status: zod.enum(["draft", "sent", "paid", "overdue"]),
+  dueDate: zod.string().nullish(),
+  paidAt: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.date(),
+  updatedAt: zod.date(),
+});
+
+/**
  * @summary Admin — list all projects across all clients
  */
 export const AdminListAllProjectsResponseItem = zod.object({

@@ -207,6 +207,164 @@ export interface CreateCommentRequest {
   content: string;
 }
 
+export interface LineItem {
+  /** @minLength 1 */
+  description: string;
+  quantity: number;
+  unitPrice: number;
+  total?: number;
+}
+
+export type QuoteStatus = (typeof QuoteStatus)[keyof typeof QuoteStatus];
+
+export const QuoteStatus = {
+  draft: "draft",
+  sent: "sent",
+  accepted: "accepted",
+  rejected: "rejected",
+} as const;
+
+export interface Quote {
+  id: number;
+  projectId: number;
+  title: string;
+  lineItems: LineItem[];
+  subtotal: number;
+  taxPercent: number;
+  total: number;
+  status: QuoteStatus;
+  /** @nullable */
+  validUntil?: string | null;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type CreateQuoteRequestStatus =
+  (typeof CreateQuoteRequestStatus)[keyof typeof CreateQuoteRequestStatus];
+
+export const CreateQuoteRequestStatus = {
+  draft: "draft",
+  sent: "sent",
+} as const;
+
+export interface CreateQuoteRequest {
+  /** @minLength 1 */
+  title: string;
+  /** @minItems 1 */
+  lineItems: LineItem[];
+  taxPercent?: number;
+  /** @nullable */
+  validUntil?: string | null;
+  /** @nullable */
+  notes?: string | null;
+  status?: CreateQuoteRequestStatus;
+}
+
+export type UpdateQuoteRequestStatus =
+  (typeof UpdateQuoteRequestStatus)[keyof typeof UpdateQuoteRequestStatus];
+
+export const UpdateQuoteRequestStatus = {
+  draft: "draft",
+  sent: "sent",
+  accepted: "accepted",
+  rejected: "rejected",
+} as const;
+
+export interface UpdateQuoteRequest {
+  /** @nullable */
+  title?: string | null;
+  lineItems?: LineItem[];
+  /** @nullable */
+  taxPercent?: number | null;
+  /** @nullable */
+  validUntil?: string | null;
+  /** @nullable */
+  notes?: string | null;
+  status?: UpdateQuoteRequestStatus;
+}
+
+export type InvoiceStatus = (typeof InvoiceStatus)[keyof typeof InvoiceStatus];
+
+export const InvoiceStatus = {
+  draft: "draft",
+  sent: "sent",
+  paid: "paid",
+  overdue: "overdue",
+} as const;
+
+export interface Invoice {
+  id: number;
+  projectId: number;
+  /** @nullable */
+  quoteId?: number | null;
+  title: string;
+  lineItems: LineItem[];
+  subtotal: number;
+  taxPercent: number;
+  total: number;
+  status: InvoiceStatus;
+  /** @nullable */
+  dueDate?: string | null;
+  /** @nullable */
+  paidAt?: string | null;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type CreateInvoiceRequestStatus =
+  (typeof CreateInvoiceRequestStatus)[keyof typeof CreateInvoiceRequestStatus];
+
+export const CreateInvoiceRequestStatus = {
+  draft: "draft",
+  sent: "sent",
+} as const;
+
+export interface CreateInvoiceRequest {
+  /** @minLength 1 */
+  title: string;
+  /** @minItems 1 */
+  lineItems: LineItem[];
+  taxPercent?: number;
+  /** @nullable */
+  dueDate?: string | null;
+  /** @nullable */
+  notes?: string | null;
+  /** @nullable */
+  quoteId?: number | null;
+  status?: CreateInvoiceRequestStatus;
+}
+
+export type UpdateInvoiceRequestStatus =
+  (typeof UpdateInvoiceRequestStatus)[keyof typeof UpdateInvoiceRequestStatus];
+
+export const UpdateInvoiceRequestStatus = {
+  draft: "draft",
+  sent: "sent",
+  paid: "paid",
+  overdue: "overdue",
+} as const;
+
+export interface UpdateInvoiceRequest {
+  /** @nullable */
+  title?: string | null;
+  lineItems?: LineItem[];
+  /** @nullable */
+  taxPercent?: number | null;
+  /** @nullable */
+  dueDate?: string | null;
+  /** @nullable */
+  notes?: string | null;
+  /** @nullable */
+  quoteId?: number | null;
+  status?: UpdateInvoiceRequestStatus;
+  /** @nullable */
+  paidAt?: string | null;
+}
+
 /**
  * Opaque session token — `Bearer <sid>`.
  */

@@ -21,10 +21,13 @@ import type {
   BeginBrowserLoginParams,
   Comment,
   CreateCommentRequest,
+  CreateInvoiceRequest,
   CreateProjectRequest,
+  CreateQuoteRequest,
   ErrorEnvelope,
   HandleBrowserLoginCallbackParams,
   HealthStatus,
+  Invoice,
   LogoutSuccess,
   MobileTokenExchangeRequest,
   MobileTokenExchangeSuccess,
@@ -32,7 +35,10 @@ import type {
   ProjectDetail,
   ProjectFile,
   ProjectWithClient,
+  Quote,
+  UpdateInvoiceRequest,
   UpdateProjectRequest,
+  UpdateQuoteRequest,
   UploadProjectFileBody,
 } from "./api.schemas";
 
@@ -1328,6 +1334,696 @@ export const useUploadProjectFile = <
   TContext
 > => {
   return useMutation(getUploadProjectFileMutationOptions(options));
+};
+
+/**
+ * @summary List quotes for a project
+ */
+export const getListProjectQuotesUrl = (id: number) => {
+  return `/api/projects/${id}/quotes`;
+};
+
+export const listProjectQuotes = async (
+  id: number,
+  options?: RequestInit,
+): Promise<Quote[]> => {
+  return customFetch<Quote[]>(getListProjectQuotesUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListProjectQuotesQueryKey = (id: number) => {
+  return [`/api/projects/${id}/quotes`] as const;
+};
+
+export const getListProjectQuotesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listProjectQuotes>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listProjectQuotes>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListProjectQuotesQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listProjectQuotes>>
+  > = ({ signal }) => listProjectQuotes(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof listProjectQuotes>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListProjectQuotesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listProjectQuotes>>
+>;
+export type ListProjectQuotesQueryError = ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary List quotes for a project
+ */
+
+export function useListProjectQuotes<
+  TData = Awaited<ReturnType<typeof listProjectQuotes>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listProjectQuotes>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListProjectQuotesQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Admin — create a quote for a project
+ */
+export const getCreateProjectQuoteUrl = (id: number) => {
+  return `/api/projects/${id}/quotes`;
+};
+
+export const createProjectQuote = async (
+  id: number,
+  createQuoteRequest: CreateQuoteRequest,
+  options?: RequestInit,
+): Promise<Quote> => {
+  return customFetch<Quote>(getCreateProjectQuoteUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createQuoteRequest),
+  });
+};
+
+export const getCreateProjectQuoteMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createProjectQuote>>,
+    TError,
+    { id: number; data: BodyType<CreateQuoteRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createProjectQuote>>,
+  TError,
+  { id: number; data: BodyType<CreateQuoteRequest> },
+  TContext
+> => {
+  const mutationKey = ["createProjectQuote"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createProjectQuote>>,
+    { id: number; data: BodyType<CreateQuoteRequest> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return createProjectQuote(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateProjectQuoteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createProjectQuote>>
+>;
+export type CreateProjectQuoteMutationBody = BodyType<CreateQuoteRequest>;
+export type CreateProjectQuoteMutationError = ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Admin — create a quote for a project
+ */
+export const useCreateProjectQuote = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createProjectQuote>>,
+    TError,
+    { id: number; data: BodyType<CreateQuoteRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createProjectQuote>>,
+  TError,
+  { id: number; data: BodyType<CreateQuoteRequest> },
+  TContext
+> => {
+  return useMutation(getCreateProjectQuoteMutationOptions(options));
+};
+
+/**
+ * @summary Admin — update a quote
+ */
+export const getUpdateQuoteUrl = (id: number) => {
+  return `/api/quotes/${id}`;
+};
+
+export const updateQuote = async (
+  id: number,
+  updateQuoteRequest: UpdateQuoteRequest,
+  options?: RequestInit,
+): Promise<Quote> => {
+  return customFetch<Quote>(getUpdateQuoteUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateQuoteRequest),
+  });
+};
+
+export const getUpdateQuoteMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateQuote>>,
+    TError,
+    { id: number; data: BodyType<UpdateQuoteRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateQuote>>,
+  TError,
+  { id: number; data: BodyType<UpdateQuoteRequest> },
+  TContext
+> => {
+  const mutationKey = ["updateQuote"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateQuote>>,
+    { id: number; data: BodyType<UpdateQuoteRequest> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateQuote(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateQuoteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateQuote>>
+>;
+export type UpdateQuoteMutationBody = BodyType<UpdateQuoteRequest>;
+export type UpdateQuoteMutationError = ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Admin — update a quote
+ */
+export const useUpdateQuote = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateQuote>>,
+    TError,
+    { id: number; data: BodyType<UpdateQuoteRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateQuote>>,
+  TError,
+  { id: number; data: BodyType<UpdateQuoteRequest> },
+  TContext
+> => {
+  return useMutation(getUpdateQuoteMutationOptions(options));
+};
+
+/**
+ * @summary Client — accept a quote
+ */
+export const getAcceptQuoteUrl = (id: number) => {
+  return `/api/quotes/${id}/accept`;
+};
+
+export const acceptQuote = async (
+  id: number,
+  options?: RequestInit,
+): Promise<Quote> => {
+  return customFetch<Quote>(getAcceptQuoteUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getAcceptQuoteMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof acceptQuote>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof acceptQuote>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["acceptQuote"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof acceptQuote>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return acceptQuote(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AcceptQuoteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof acceptQuote>>
+>;
+
+export type AcceptQuoteMutationError = ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Client — accept a quote
+ */
+export const useAcceptQuote = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof acceptQuote>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof acceptQuote>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getAcceptQuoteMutationOptions(options));
+};
+
+/**
+ * @summary Client — reject a quote
+ */
+export const getRejectQuoteUrl = (id: number) => {
+  return `/api/quotes/${id}/reject`;
+};
+
+export const rejectQuote = async (
+  id: number,
+  options?: RequestInit,
+): Promise<Quote> => {
+  return customFetch<Quote>(getRejectQuoteUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getRejectQuoteMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof rejectQuote>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof rejectQuote>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["rejectQuote"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof rejectQuote>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return rejectQuote(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RejectQuoteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof rejectQuote>>
+>;
+
+export type RejectQuoteMutationError = ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Client — reject a quote
+ */
+export const useRejectQuote = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof rejectQuote>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof rejectQuote>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getRejectQuoteMutationOptions(options));
+};
+
+/**
+ * @summary List invoices for a project
+ */
+export const getListProjectInvoicesUrl = (id: number) => {
+  return `/api/projects/${id}/invoices`;
+};
+
+export const listProjectInvoices = async (
+  id: number,
+  options?: RequestInit,
+): Promise<Invoice[]> => {
+  return customFetch<Invoice[]>(getListProjectInvoicesUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListProjectInvoicesQueryKey = (id: number) => {
+  return [`/api/projects/${id}/invoices`] as const;
+};
+
+export const getListProjectInvoicesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listProjectInvoices>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listProjectInvoices>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListProjectInvoicesQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listProjectInvoices>>
+  > = ({ signal }) => listProjectInvoices(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof listProjectInvoices>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListProjectInvoicesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listProjectInvoices>>
+>;
+export type ListProjectInvoicesQueryError = ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary List invoices for a project
+ */
+
+export function useListProjectInvoices<
+  TData = Awaited<ReturnType<typeof listProjectInvoices>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listProjectInvoices>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListProjectInvoicesQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Admin — create an invoice for a project
+ */
+export const getCreateProjectInvoiceUrl = (id: number) => {
+  return `/api/projects/${id}/invoices`;
+};
+
+export const createProjectInvoice = async (
+  id: number,
+  createInvoiceRequest: CreateInvoiceRequest,
+  options?: RequestInit,
+): Promise<Invoice> => {
+  return customFetch<Invoice>(getCreateProjectInvoiceUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createInvoiceRequest),
+  });
+};
+
+export const getCreateProjectInvoiceMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createProjectInvoice>>,
+    TError,
+    { id: number; data: BodyType<CreateInvoiceRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createProjectInvoice>>,
+  TError,
+  { id: number; data: BodyType<CreateInvoiceRequest> },
+  TContext
+> => {
+  const mutationKey = ["createProjectInvoice"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createProjectInvoice>>,
+    { id: number; data: BodyType<CreateInvoiceRequest> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return createProjectInvoice(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateProjectInvoiceMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createProjectInvoice>>
+>;
+export type CreateProjectInvoiceMutationBody = BodyType<CreateInvoiceRequest>;
+export type CreateProjectInvoiceMutationError = ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Admin — create an invoice for a project
+ */
+export const useCreateProjectInvoice = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createProjectInvoice>>,
+    TError,
+    { id: number; data: BodyType<CreateInvoiceRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createProjectInvoice>>,
+  TError,
+  { id: number; data: BodyType<CreateInvoiceRequest> },
+  TContext
+> => {
+  return useMutation(getCreateProjectInvoiceMutationOptions(options));
+};
+
+/**
+ * @summary Admin — update an invoice (e.g. mark as paid)
+ */
+export const getUpdateInvoiceUrl = (id: number) => {
+  return `/api/invoices/${id}`;
+};
+
+export const updateInvoice = async (
+  id: number,
+  updateInvoiceRequest: UpdateInvoiceRequest,
+  options?: RequestInit,
+): Promise<Invoice> => {
+  return customFetch<Invoice>(getUpdateInvoiceUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateInvoiceRequest),
+  });
+};
+
+export const getUpdateInvoiceMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateInvoice>>,
+    TError,
+    { id: number; data: BodyType<UpdateInvoiceRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateInvoice>>,
+  TError,
+  { id: number; data: BodyType<UpdateInvoiceRequest> },
+  TContext
+> => {
+  const mutationKey = ["updateInvoice"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateInvoice>>,
+    { id: number; data: BodyType<UpdateInvoiceRequest> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateInvoice(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateInvoiceMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateInvoice>>
+>;
+export type UpdateInvoiceMutationBody = BodyType<UpdateInvoiceRequest>;
+export type UpdateInvoiceMutationError = ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Admin — update an invoice (e.g. mark as paid)
+ */
+export const useUpdateInvoice = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateInvoice>>,
+    TError,
+    { id: number; data: BodyType<UpdateInvoiceRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateInvoice>>,
+  TError,
+  { id: number; data: BodyType<UpdateInvoiceRequest> },
+  TContext
+> => {
+  return useMutation(getUpdateInvoiceMutationOptions(options));
 };
 
 /**
