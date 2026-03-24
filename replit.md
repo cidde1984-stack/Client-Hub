@@ -90,7 +90,9 @@ Set `ADMIN_USER_ID` env var to the Replit user ID of the admin. If not set, no o
 
 ## Application 2: FacturatiePro (/facturatie/)
 
-A standalone Dutch business management system with:
+A standalone Dutch business management system with multi-user authentication and role-based access.
+
+### Pages
 - **Dashboard** — overview stats (revenue, clients, quotes, invoices)
 - **Klanten** — customer management
 - **Projecten** — project tracking
@@ -105,7 +107,31 @@ A standalone Dutch business management system with:
 - **Aankoopfacturen** — purchase invoice management
 - **Verkoopfacturen** — sales invoice management
 
-**Data storage**: localStorage (browser-based, no backend required)
+### Authentication & Authorization
+- Custom email/password auth via `POST /api/fp/auth/login` (bcrypt password hashing)
+- Session cookie: `fp_sid` (stored in same `sessions` PostgreSQL table as Replit auth)
+- Two roles: `admin` (full access) and `planning_only` (only Planning + Werkorders)
+- Login page: `/facturatie/` when not authenticated
+- Logout: `POST /api/fp/auth/logout`
+
+### FP API Endpoints
+- `POST /api/fp/auth/login` — email/password login
+- `POST /api/fp/auth/logout` — clear session
+- `GET /api/fp/auth/me` — current FP user
+- `GET /api/fp/data` — get all company data (JSON blob)
+- `PUT /api/fp/data` — save all company data
+- `GET /api/fp/data/updated-at` — poll for remote changes
+
+### Data Architecture
+- All FacturatiePro data stored as a single JSON blob in `fp_company_data` table (shared across all users)
+- Frontend uses a module-level singleton store (`mock-data.ts`) with event-based reactivity
+- Store loads from API on startup, polls every 6 seconds for changes from other users
+- `fp_users` table: id, email, password_hash, role, created_at
+
+### DB Tables
+- `fp_users` — FP user accounts (email, password_hash, role)
+- `fp_company_data` — shared JSON blob of all business data (customers, quotes, invoices, etc.)
+
 **Language**: Dutch (Belgian)
 
 ## TypeScript & Composite Projects

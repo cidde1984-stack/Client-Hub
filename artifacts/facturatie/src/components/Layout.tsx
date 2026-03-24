@@ -1,25 +1,34 @@
 import { Link, useLocation } from "wouter";
-import { Users, FileText, FileSpreadsheet, LayoutDashboard, Printer, ShoppingCart, Calendar, Wrench, HardHat, Package, Truck, Layers, FolderGit2, Receipt } from "lucide-react";
+import { Users, FileText, FileSpreadsheet, LayoutDashboard, Printer, ShoppingCart, Calendar, Wrench, HardHat, Package, Truck, Layers, FolderGit2, Receipt, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useFpAuth } from "@/lib/fp-auth";
+
+const ADMIN_NAV_ITEMS = [
+  { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/customers", label: "Klanten", icon: Users },
+  { href: "/projects", label: "Projecten", icon: FolderGit2 },
+  { href: "/suppliers", label: "Leveranciers", icon: Truck },
+  { href: "/technicians", label: "Techniekers", icon: HardHat },
+  { href: "/products", label: "Artikels", icon: Package },
+  { href: "/documents", label: "Alle Documenten", icon: Layers },
+  { href: "/quotes", label: "Offertes", icon: FileText },
+  { href: "/orders", label: "Bestelbonnen", icon: ShoppingCart },
+  { href: "/planning", label: "Planning", icon: Calendar },
+  { href: "/work-orders", label: "Werkorders", icon: Wrench },
+  { href: "/purchase-invoices", label: "Aankoopfacturen", icon: Receipt },
+  { href: "/invoices", label: "Verkoopfacturen", icon: FileSpreadsheet },
+];
+
+const PLANNING_ONLY_NAV_ITEMS = [
+  { href: "/planning", label: "Planning", icon: Calendar },
+  { href: "/work-orders", label: "Werkorders", icon: Wrench },
+];
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
+  const { user, logout } = useFpAuth();
 
-  const navItems = [
-    { href: "/", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/customers", label: "Klanten", icon: Users },
-    { href: "/projects", label: "Projecten", icon: FolderGit2 },
-    { href: "/suppliers", label: "Leveranciers", icon: Truck },
-    { href: "/technicians", label: "Techniekers", icon: HardHat },
-    { href: "/products", label: "Artikels", icon: Package },
-    { href: "/documents", label: "Alle Documenten", icon: Layers },
-    { href: "/quotes", label: "Offertes", icon: FileText },
-    { href: "/orders", label: "Bestelbonnen", icon: ShoppingCart },
-    { href: "/planning", label: "Planning", icon: Calendar },
-    { href: "/work-orders", label: "Werkorders", icon: Wrench },
-    { href: "/purchase-invoices", label: "Aankoopfacturen", icon: Receipt },
-    { href: "/invoices", label: "Verkoopfacturen", icon: FileSpreadsheet },
-  ];
+  const navItems = user?.role === "admin" ? ADMIN_NAV_ITEMS : PLANNING_ONLY_NAV_ITEMS;
 
   return (
     <div className="min-h-screen bg-background flex text-slate-900">
@@ -55,17 +64,33 @@ export function Layout({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        <div className="p-4 border-t border-sidebar-border">
-          <div className="bg-sidebar-accent rounded-lg p-4">
-            <p className="text-xs text-sidebar-foreground font-medium">Demo Modus</p>
-            <p className="text-xs text-muted-foreground mt-1">Gegevens worden lokaal opgeslagen.</p>
+        <div className="p-4 border-t border-sidebar-border space-y-2">
+          <div className="px-3 py-2">
+            <p className="text-xs font-medium text-sidebar-foreground truncate">{user?.email}</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              {user?.role === "admin" ? "Beheerder" : "Planning & Werkorders"}
+            </p>
           </div>
+          <button
+            onClick={logout}
+            className="w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground transition-colors"
+          >
+            <LogOut className="w-4 h-4" />
+            Afmelden
+          </button>
         </div>
       </aside>
+
       {/* Main Content */}
       <main className="flex-1 overflow-auto">
         <header className="h-16 border-b border-border bg-background px-6 flex items-center justify-between md:hidden">
-          <span className="font-bold text-[52px] text-[#c99d6f]">Adzenti</span>
+          <span className="font-bold text-xl text-sidebar-primary flex items-center gap-2">
+            <Printer className="w-5 h-5" />
+            FacturatiePro
+          </span>
+          <button onClick={logout} className="text-sm text-muted-foreground">
+            <LogOut className="w-4 h-4" />
+          </button>
         </header>
         <div className="p-6 max-w-7xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
           {children}

@@ -5,6 +5,7 @@ import projectsRouter from "./projects";
 import adminRouter from "./admin";
 import quotesRouter from "./quotes";
 import invoicesRouter from "./invoices";
+import facturatieRouter from "./facturatie";
 
 const router: IRouter = Router();
 
@@ -14,5 +15,6 @@ router.use(projectsRouter);
 router.use(adminRouter);
 router.use(quotesRouter);
 router.use(invoicesRouter);
+router.use(facturatieRouter);
 
 export default router;
