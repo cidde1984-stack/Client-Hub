@@ -1,0 +1,8 @@
+--- client/src/pages/work-orders.tsx
++++ client/src/pages/work-orders.tsx
+@@ -525,6 +525,7 @@
+                             <Dialog open={signingId === wo.id} onOpenChange={(open) => {
+                               setSigningId(open ? wo.id : null);
+-                              setSignerType('customer');
+                             }}>
+                               <DialogTrigger asChild>

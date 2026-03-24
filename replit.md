@@ -2,7 +2,9 @@
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. A client portal for a freelance design business.
+pnpm workspace monorepo using TypeScript. Two applications:
+1. **Client Portal** — A client-facing portal for a freelance design business
+2. **FacturatiePro** — An internal business management system (quotes, invoices, orders, planning, etc.)
 
 ## Stack
 
@@ -23,8 +25,9 @@ pnpm workspace monorepo using TypeScript. A client portal for a freelance design
 ```text
 artifacts-monorepo/
 ├── artifacts/              # Deployable applications
-│   ├── api-server/         # Express API server
-│   └── client-portal/      # React + Vite frontend (served at /)
+│   ├── api-server/         # Express API server (shared backend)
+│   ├── client-portal/      # React + Vite client portal (served at /)
+│   └── facturatie/         # React + Vite FacturatiePro business system (served at /facturatie/)
 ├── lib/                    # Shared libraries
 │   ├── api-spec/           # OpenAPI spec + Orval codegen config
 │   ├── api-client-react/   # Generated React Query hooks
@@ -38,31 +41,37 @@ artifacts-monorepo/
 └── package.json
 ```
 
-## Features
+## Application 1: Client Portal (/)
 
-- **Client Portal** (`/`) — Clients log in via Replit Auth and can:
+- **Client Portal** — Clients log in via Replit Auth and can:
   - Submit design project requests (logo, branding, web, etc.)
   - Upload reference files
   - Track project status (submitted → in review → in progress → delivered → completed)
   - Leave comments on their projects
+  - View and accept/reject quotes sent by the designer
+  - View invoices
 - **Admin Dashboard** — Admins (controlled via ADMIN_USER_ID env var) can:
   - See all projects across all clients
   - Update project status and leave internal notes
+  - Create quotes with line items, VAT, and send to clients
+  - Create invoices and mark as paid
   - View all file uploads and comments
 
-## Admin Setup
+### Admin Setup
 
-To designate an admin, set the `ADMIN_USER_ID` environment variable to the Replit user ID of the admin. If not set, no one will have admin access.
+Set `ADMIN_USER_ID` env var to the Replit user ID of the admin. If not set, no one has admin access.
 
-## Database Schema
+### Database Schema
 
-- `users` — created by Replit Auth (sessions stored in `sessions` table)
+- `users` — created by Replit Auth (no email unique constraint; sub/id is the primary key)
 - `sessions` — Replit Auth session storage
 - `projects` — client project requests
 - `comments` — per-project comment threads
 - `project_files` — uploaded files (stored as base64 in DB)
+- `quotes` — project quotes with line items (JSON), VAT, status (draft/sent/accepted/rejected)
+- `invoices` — project invoices with line items (JSON), VAT, status (draft/sent/paid/overdue)
 
-## API Endpoints
+### API Endpoints
 
 - `GET /api/auth/user` — current auth user
 - `GET/POST /api/projects` — list/create client's projects
@@ -71,7 +80,33 @@ To designate an admin, set the `ADMIN_USER_ID` environment variable to the Repli
 - `GET /api/projects/:id/files` — list files
 - `POST /api/projects/:id/upload` — upload a file
 - `GET /api/projects/:id/files/:fileId/download` — download a file
+- `GET/POST /api/projects/:id/quotes` — list/create quotes (admin create)
+- `PATCH /api/quotes/:id` — admin update quote
+- `POST /api/quotes/:id/accept` — client accepts quote
+- `POST /api/quotes/:id/reject` — client rejects quote
+- `GET/POST /api/projects/:id/invoices` — list/create invoices (admin create)
+- `PATCH /api/invoices/:id` — admin update invoice (e.g. mark as paid)
 - `GET /api/admin/projects` — admin: all projects with client info
+
+## Application 2: FacturatiePro (/facturatie/)
+
+A standalone Dutch business management system with:
+- **Dashboard** — overview stats (revenue, clients, quotes, invoices)
+- **Klanten** — customer management
+- **Projecten** — project tracking
+- **Leveranciers** — supplier management
+- **Techniekers** — technician management
+- **Artikels** — product/article catalog
+- **Alle Documenten** — document overview
+- **Offertes** — quote management with line items, VAT, print/PDF
+- **Bestelbonnen** — order management
+- **Planning** — scheduling
+- **Werkorders** — work order management with signatures and photos
+- **Aankoopfacturen** — purchase invoice management
+- **Verkoopfacturen** — sales invoice management
+
+**Data storage**: localStorage (browser-based, no backend required)
+**Language**: Dutch (Belgian)
 
 ## TypeScript & Composite Projects
 
