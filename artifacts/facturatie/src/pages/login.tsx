@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from "react";
 import { useFpAuth } from "@/lib/fp-auth";
-import { Printer } from "lucide-react";
 
 export default function Login() {
   const { login } = useFpAuth();
@@ -26,14 +25,11 @@ export default function Login() {
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-2 mb-4">
-            <div className="w-10 h-10 rounded-lg bg-blue-600 text-white flex items-center justify-center">
-              <Printer className="w-6 h-6" />
-            </div>
-            <span className="text-2xl font-bold text-slate-900">
-              Facturatie<span className="text-blue-600">Pro</span>
-            </span>
-          </div>
+          <img
+            src={`${import.meta.env.BASE_URL}rodin-logo.png`}
+            alt="Rodin"
+            className="h-24 w-auto object-contain mx-auto mb-4"
+          />
           <p className="text-slate-500 text-sm">Meld u aan om verder te gaan</p>
         </div>
 
@@ -84,7 +80,7 @@ export default function Login() {
         </div>
 
         <p className="text-center text-xs text-slate-400 mt-6">
-          Battpro &copy; {new Date().getFullYear()}
+          Rodin &copy; {new Date().getFullYear()}
         </p>
       </div>
     </div>

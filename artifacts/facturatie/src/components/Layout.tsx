@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Users, FileText, FileSpreadsheet, LayoutDashboard, Printer, ShoppingCart, Calendar, Wrench, HardHat, Package, Truck, Layers, FolderGit2, Receipt, LogOut } from "lucide-react";
+import { Users, FileText, FileSpreadsheet, LayoutDashboard, ShoppingCart, Calendar, Wrench, HardHat, Package, Truck, Layers, FolderGit2, Receipt, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useFpAuth } from "@/lib/fp-auth";
 
@@ -34,13 +34,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-background flex text-slate-900">
       {/* Sidebar */}
       <aside className="w-64 border-r border-border bg-sidebar hidden md:flex flex-col">
-        <div className="p-6 border-b border-sidebar-border">
-          <h1 className="text-xl font-bold font-display tracking-tight text-sidebar-primary flex items-center gap-2">
-            <div className="w-8 h-8 rounded bg-primary text-primary-foreground flex items-center justify-center">
-              <Printer className="w-5 h-5" />
-            </div>
-            Facturatie<span className="text-primary">Pro</span>
-          </h1>
+        <div className="p-4 border-b border-sidebar-border">
+          <img
+            src={`${import.meta.env.BASE_URL}rodin-logo.png`}
+            alt="Rodin"
+            className="h-14 w-auto object-contain"
+          />
         </div>
         
         <nav className="flex-1 p-4 space-y-1">
@@ -84,11 +83,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
       {/* Main Content */}
       <main className="flex-1 overflow-auto">
         <header className="h-16 border-b border-border bg-background px-6 flex items-center justify-between md:hidden">
-          <span className="font-bold text-xl text-sidebar-primary flex items-center gap-2">
-            <Printer className="w-5 h-5" />
-            FacturatiePro
-          </span>
-          <button onClick={logout} className="text-sm text-muted-foreground">
+          <img
+            src={`${import.meta.env.BASE_URL}rodin-logo.png`}
+            alt="Rodin"
+            className="h-9 w-auto object-contain"
+          />
+          <button onClick={logout} className="text-muted-foreground">
             <LogOut className="w-4 h-4" />
           </button>
         </header>
