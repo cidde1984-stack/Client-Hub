@@ -1,0 +1,17 @@
+packages:
+  "framer-motion": "For smooth page transitions and micro-interactions"
+  "react-dropzone": "For handling file uploads elegantly"
+  "date-fns": "For formatting dates in a human-readable way"
+  "@hookform/resolvers": "For form validation with Zod"
+  "clsx": "For conditional class names"
+  "tailwind-merge": "For merging tailwind classes safely"
+
+images:
+  - path: "artifacts/client-portal/public/images/hero-abstract.png"
+    description: "Elegant, minimal abstract 3D shapes in warm neutral tones like sand, terracotta, and soft beige, highly polished, studio lighting"
+    aspect_ratio: "16:9"
+
+notes:
+  - Auth is handled via Replit Auth OIDC.
+  - Admin role is determined by whether the user can successfully fetch /api/admin/projects.
+  - File uploads use multipart/form-data.

@@ -14,3 +14,306 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary Get the currently authenticated user
+ */
+export const GetCurrentAuthUserHeader = zod.object({
+  Authorization: zod
+    .string()
+    .optional()
+    .describe("Opaque session token — `Bearer <sid>`."),
+});
+
+export const GetCurrentAuthUserResponse = zod.object({
+  user: zod.union([
+    zod.object({
+      id: zod.string(),
+      email: zod.string().email().nullable(),
+      firstName: zod.string().nullable(),
+      lastName: zod.string().nullable(),
+      profileImageUrl: zod.string().nullable(),
+    }),
+    zod.null(),
+  ]),
+});
+
+/**
+ * @summary Start the browser OIDC login flow
+ */
+export const BeginBrowserLoginQueryParams = zod.object({
+  returnTo: zod.coerce.string().optional(),
+});
+
+/**
+ * @summary Complete the browser OIDC login flow
+ */
+export const HandleBrowserLoginCallbackQueryParams = zod.object({
+  code: zod.coerce.string().optional(),
+  state: zod.coerce.string().optional(),
+  iss: zod.coerce.string().url().optional(),
+});
+
+/**
+ * @summary Clear the session and begin OIDC logout
+ */
+export const LogoutBrowserSessionHeader = zod.object({
+  Authorization: zod
+    .string()
+    .optional()
+    .describe("Opaque session token — `Bearer <sid>`."),
+});
+
+/**
+ * @summary Exchange a mobile OIDC code for a session token
+ */
+
+export const ExchangeMobileAuthorizationCodeBody = zod.object({
+  code: zod.string().min(1),
+  code_verifier: zod.string().min(1),
+  redirect_uri: zod.string().url().min(1),
+  state: zod.string().min(1),
+  nonce: zod.string().min(1).optional(),
+});
+
+export const ExchangeMobileAuthorizationCodeResponse = zod.object({
+  token: zod.string(),
+});
+
+/**
+ * @summary Delete a mobile session token
+ */
+export const LogoutMobileSessionHeader = zod.object({
+  Authorization: zod
+    .string()
+    .optional()
+    .describe("Opaque session token — `Bearer <sid>`."),
+});
+
+export const LogoutMobileSessionResponse = zod.object({
+  success: zod.boolean(),
+});
+
+/**
+ * @summary List projects for the current user (or all projects for admin)
+ */
+export const ListProjectsResponseItem = zod.object({
+  id: zod.number(),
+  userId: zod.string(),
+  title: zod.string(),
+  description: zod.string(),
+  projectType: zod.string(),
+  budget: zod.string().nullish(),
+  deadline: zod.string().nullish(),
+  status: zod.enum([
+    "submitted",
+    "in_review",
+    "in_progress",
+    "delivered",
+    "completed",
+    "cancelled",
+  ]),
+  adminNotes: zod.string().nullish(),
+  createdAt: zod.date(),
+  updatedAt: zod.date(),
+});
+export const ListProjectsResponse = zod.array(ListProjectsResponseItem);
+
+/**
+ * @summary Submit a new project request
+ */
+
+export const CreateProjectBody = zod.object({
+  title: zod.string().min(1),
+  description: zod.string().min(1),
+  projectType: zod.string().min(1),
+  budget: zod.string().nullish(),
+  deadline: zod.string().nullish(),
+});
+
+/**
+ * @summary Get a project by ID
+ */
+export const GetProjectParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetProjectResponse = zod.object({
+  id: zod.number(),
+  userId: zod.string(),
+  title: zod.string(),
+  description: zod.string(),
+  projectType: zod.string(),
+  budget: zod.string().nullish(),
+  deadline: zod.string().nullish(),
+  status: zod.enum([
+    "submitted",
+    "in_review",
+    "in_progress",
+    "delivered",
+    "completed",
+    "cancelled",
+  ]),
+  adminNotes: zod.string().nullish(),
+  createdAt: zod.date(),
+  updatedAt: zod.date(),
+  comments: zod.array(
+    zod.object({
+      id: zod.number(),
+      projectId: zod.number(),
+      userId: zod.string(),
+      content: zod.string(),
+      isAdmin: zod.boolean(),
+      authorName: zod.string().nullish(),
+      createdAt: zod.date(),
+    }),
+  ),
+  files: zod.array(
+    zod.object({
+      id: zod.number(),
+      projectId: zod.number(),
+      userId: zod.string(),
+      filename: zod.string(),
+      originalName: zod.string(),
+      mimeType: zod.string(),
+      size: zod.number(),
+      url: zod.string().nullish(),
+      createdAt: zod.date(),
+    }),
+  ),
+});
+
+/**
+ * @summary Update a project (admin only — can update status, notes, etc.)
+ */
+export const UpdateProjectParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateProjectBody = zod.object({
+  status: zod
+    .enum([
+      "submitted",
+      "in_review",
+      "in_progress",
+      "delivered",
+      "completed",
+      "cancelled",
+    ])
+    .optional(),
+  adminNotes: zod.string().nullish(),
+  title: zod.string().nullish(),
+  description: zod.string().nullish(),
+});
+
+export const UpdateProjectResponse = zod.object({
+  id: zod.number(),
+  userId: zod.string(),
+  title: zod.string(),
+  description: zod.string(),
+  projectType: zod.string(),
+  budget: zod.string().nullish(),
+  deadline: zod.string().nullish(),
+  status: zod.enum([
+    "submitted",
+    "in_review",
+    "in_progress",
+    "delivered",
+    "completed",
+    "cancelled",
+  ]),
+  adminNotes: zod.string().nullish(),
+  createdAt: zod.date(),
+  updatedAt: zod.date(),
+});
+
+/**
+ * @summary List comments for a project
+ */
+export const ListProjectCommentsParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListProjectCommentsResponseItem = zod.object({
+  id: zod.number(),
+  projectId: zod.number(),
+  userId: zod.string(),
+  content: zod.string(),
+  isAdmin: zod.boolean(),
+  authorName: zod.string().nullish(),
+  createdAt: zod.date(),
+});
+export const ListProjectCommentsResponse = zod.array(
+  ListProjectCommentsResponseItem,
+);
+
+/**
+ * @summary Add a comment to a project
+ */
+export const CreateProjectCommentParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const CreateProjectCommentBody = zod.object({
+  content: zod.string().min(1),
+});
+
+/**
+ * @summary List files attached to a project
+ */
+export const ListProjectFilesParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListProjectFilesResponseItem = zod.object({
+  id: zod.number(),
+  projectId: zod.number(),
+  userId: zod.string(),
+  filename: zod.string(),
+  originalName: zod.string(),
+  mimeType: zod.string(),
+  size: zod.number(),
+  url: zod.string().nullish(),
+  createdAt: zod.date(),
+});
+export const ListProjectFilesResponse = zod.array(ListProjectFilesResponseItem);
+
+/**
+ * @summary Upload a file to a project
+ */
+export const UploadProjectFileParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UploadProjectFileBody = zod.object({
+  file: zod.instanceof(File),
+});
+
+/**
+ * @summary Admin — list all projects across all clients
+ */
+export const AdminListAllProjectsResponseItem = zod.object({
+  id: zod.number(),
+  userId: zod.string(),
+  title: zod.string(),
+  description: zod.string(),
+  projectType: zod.string(),
+  budget: zod.string().nullish(),
+  deadline: zod.string().nullish(),
+  status: zod.enum([
+    "submitted",
+    "in_review",
+    "in_progress",
+    "delivered",
+    "completed",
+    "cancelled",
+  ]),
+  adminNotes: zod.string().nullish(),
+  createdAt: zod.date(),
+  updatedAt: zod.date(),
+  clientName: zod.string().nullable(),
+  clientEmail: zod.string().nullable(),
+});
+export const AdminListAllProjectsResponse = zod.array(
+  AdminListAllProjectsResponseItem,
+);

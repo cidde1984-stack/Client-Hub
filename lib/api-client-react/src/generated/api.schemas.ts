@@ -8,3 +8,220 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface AuthUser {
+  id: string;
+  /** @nullable */
+  email: string | null;
+  /** @nullable */
+  firstName: string | null;
+  /** @nullable */
+  lastName: string | null;
+  /** @nullable */
+  profileImageUrl: string | null;
+}
+
+export interface AuthUserEnvelope {
+  user: AuthUser | null;
+}
+
+export interface MobileTokenExchangeRequest {
+  /** @minLength 1 */
+  code: string;
+  /** @minLength 1 */
+  code_verifier: string;
+  /** @minLength 1 */
+  redirect_uri: string;
+  /** @minLength 1 */
+  state: string;
+  /** @minLength 1 */
+  nonce?: string;
+}
+
+export interface MobileTokenExchangeSuccess {
+  token: string;
+}
+
+export const LogoutSuccessValue = {
+  success: true,
+} as const;
+export type LogoutSuccess = typeof LogoutSuccessValue;
+
+export interface ErrorEnvelope {
+  error: string;
+}
+
+export type ProjectStatus = (typeof ProjectStatus)[keyof typeof ProjectStatus];
+
+export const ProjectStatus = {
+  submitted: "submitted",
+  in_review: "in_review",
+  in_progress: "in_progress",
+  delivered: "delivered",
+  completed: "completed",
+  cancelled: "cancelled",
+} as const;
+
+export interface Project {
+  id: number;
+  userId: string;
+  title: string;
+  description: string;
+  projectType: string;
+  /** @nullable */
+  budget?: string | null;
+  /** @nullable */
+  deadline?: string | null;
+  status: ProjectStatus;
+  /** @nullable */
+  adminNotes?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ProjectDetailStatus =
+  (typeof ProjectDetailStatus)[keyof typeof ProjectDetailStatus];
+
+export const ProjectDetailStatus = {
+  submitted: "submitted",
+  in_review: "in_review",
+  in_progress: "in_progress",
+  delivered: "delivered",
+  completed: "completed",
+  cancelled: "cancelled",
+} as const;
+
+export interface Comment {
+  id: number;
+  projectId: number;
+  userId: string;
+  content: string;
+  isAdmin: boolean;
+  /** @nullable */
+  authorName?: string | null;
+  createdAt: string;
+}
+
+export interface ProjectFile {
+  id: number;
+  projectId: number;
+  userId: string;
+  filename: string;
+  originalName: string;
+  mimeType: string;
+  size: number;
+  /** @nullable */
+  url?: string | null;
+  createdAt: string;
+}
+
+export interface ProjectDetail {
+  id: number;
+  userId: string;
+  title: string;
+  description: string;
+  projectType: string;
+  /** @nullable */
+  budget?: string | null;
+  /** @nullable */
+  deadline?: string | null;
+  status: ProjectDetailStatus;
+  /** @nullable */
+  adminNotes?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  comments: Comment[];
+  files: ProjectFile[];
+}
+
+export type ProjectWithClientStatus =
+  (typeof ProjectWithClientStatus)[keyof typeof ProjectWithClientStatus];
+
+export const ProjectWithClientStatus = {
+  submitted: "submitted",
+  in_review: "in_review",
+  in_progress: "in_progress",
+  delivered: "delivered",
+  completed: "completed",
+  cancelled: "cancelled",
+} as const;
+
+export interface ProjectWithClient {
+  id: number;
+  userId: string;
+  title: string;
+  description: string;
+  projectType: string;
+  /** @nullable */
+  budget?: string | null;
+  /** @nullable */
+  deadline?: string | null;
+  status: ProjectWithClientStatus;
+  /** @nullable */
+  adminNotes?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  /** @nullable */
+  clientName: string | null;
+  /** @nullable */
+  clientEmail: string | null;
+}
+
+export interface CreateProjectRequest {
+  /** @minLength 1 */
+  title: string;
+  /** @minLength 1 */
+  description: string;
+  /** @minLength 1 */
+  projectType: string;
+  /** @nullable */
+  budget?: string | null;
+  /** @nullable */
+  deadline?: string | null;
+}
+
+export type UpdateProjectRequestStatus =
+  (typeof UpdateProjectRequestStatus)[keyof typeof UpdateProjectRequestStatus];
+
+export const UpdateProjectRequestStatus = {
+  submitted: "submitted",
+  in_review: "in_review",
+  in_progress: "in_progress",
+  delivered: "delivered",
+  completed: "completed",
+  cancelled: "cancelled",
+} as const;
+
+export interface UpdateProjectRequest {
+  status?: UpdateProjectRequestStatus;
+  /** @nullable */
+  adminNotes?: string | null;
+  /** @nullable */
+  title?: string | null;
+  /** @nullable */
+  description?: string | null;
+}
+
+export interface CreateCommentRequest {
+  /** @minLength 1 */
+  content: string;
+}
+
+/**
+ * Opaque session token — `Bearer <sid>`.
+ */
+export type AuthorizationSessionHeaderParameter = string;
+
+export type BeginBrowserLoginParams = {
+  returnTo?: string;
+};
+
+export type HandleBrowserLoginCallbackParams = {
+  code?: string;
+  state?: string;
+  iss?: string;
+};
+
+export type UploadProjectFileBody = {
+  file: Blob;
+};
